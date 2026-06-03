@@ -1,0 +1,157 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum EventStatus {
+  UPCOMING
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum MarketStatus {
+  OPEN
+  SUSPENDED
+  CLOSED
+}
+
+enum OutcomeStatus {
+  OPEN
+  SUSPENDED
+  WON
+  LOST
+  VOID
+}
+
+enum BetStatus {
+  PENDING
+  WON
+  LOST
+  VOID
+}
+
+enum TransactionType {
+  WELCOME_BONUS
+  BET_PLACE
+  BET_WIN
+  BET_LOSE
+  BET_VOID
+}
+
+model User {
+  id           String        @id @default(uuid())
+  username     String        @unique
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(USER)
+  balance      Float         @default(100000)
+  bets         Bet[]
+  transactions Transaction[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Sport {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  icon      String
+  isActive  Boolean  @default(true)
+  events    Event[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Event {
+  id          String      @id @default(uuid())
+  sportId     String
+  sport       Sport       @relation(fields: [sportId], references: [id], onDelete: Cascade)
+  homeTeam    String
+  awayTeam    String
+  status      EventStatus @default(UPCOMING)
+  startTime   DateTime
+  scoreHome   Int         @default(0)
+  scoreAway   Int         @default(0)
+  timeElapsed Int         @default(0)
+  markets     Market[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Market {
+  id        String       @id @default(uuid())
+  eventId   String
+  event     Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name      String
+  type      String
+  status    MarketStatus @default(OPEN)
+  outcomes  Outcome[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model Outcome {
+  id             String        @id @default(uuid())
+  marketId       String
+  market         Market        @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  name           String
+  odds           Float
+  status         OutcomeStatus @default(OPEN)
+  handicapValue  Float?
+  overUnderValue Float?
+  bets           Bet[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Bet {
+  id              String    @id @default(uuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outcomeId       String
+  outcome         Outcome   @relation(fields: [outcomeId], references: [id], onDelete: Cascade)
+  stake           Float
+  odds            Float
+  potentialReturn Float
+  status          BetStatus @default(PENDING)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Transaction {
+  id           String          @id @default(uuid())
+  userId       String
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount       Float
+  type         TransactionType
+  balanceAfter Float
+  referenceId  String?
+  createdAt    DateTime        @default(now())
+}
+
+model Banner {
+  id        String   @id @default(uuid())
+  imageUrl  String
+  linkUrl   String?
+  title     String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Announcement {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
