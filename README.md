@@ -63,11 +63,7 @@ If you prefer to run the applications directly on your host machine:
 ### 1. Database Setup
 1. The project comes pre-configured to use the Supabase cloud PostgreSQL database.
 2. The credentials are defined inside the `backend/.env` file:
-   ```env
-   DATABASE_URL="postgresql://postgres:XpAnSDqal1pd3qSo@db.wbynfkjyccycvcwfjchq.supabase.co:5432/postgres?schema=public"
-   JWT_SECRET="goodwin_super_secret_jwt_token_key_123456!"
-   PORT=5000
-   ```
+
 
 ### 2. Startup Backend
 Navigate to the `backend/` folder:
